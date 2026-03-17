@@ -1,9 +1,12 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
+  DestroyRef,
   inject,
-  input,
+  OnInit,
 } from '@angular/core';
+
 import { MessagesService } from '../messages.service';
 
 @Component({
@@ -13,15 +16,29 @@ import { MessagesService } from '../messages.service';
   styleUrl: './messages-list.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MessagesListComponent {
-  // messages = input.required<string[]>();
-
+export class MessagesListComponent implements OnInit {
   private messagesService = inject(MessagesService);
 
-  // messages = this.messagesService.allMessages;
+  private cdRef = inject(ChangeDetectorRef); // cdRef: changeDetectionRef
+  private destroyRef = inject(DestroyRef);
 
-  get messages() {
-    return this.messagesService.allMessages;
+  // get messages() {
+  //   return this.messagesService.allMessages;
+  // }
+
+  messages: string[] = [];
+
+  ngOnInit() {
+    const subscription = this.messagesService.messages$.subscribe(
+      (messages) => {
+        this.messages = messages;
+        this.cdRef.markForCheck();
+      },
+    );
+
+    this.destroyRef.onDestroy(() => {
+      subscription.unsubscribe(); //clean up the subscription before the component is destroyed (removed)
+    });
   }
 
   get debugOutput() {
