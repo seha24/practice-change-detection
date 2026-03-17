@@ -13,7 +13,7 @@ import { MessagesService } from '../messages.service';
 @Component({
   selector: 'app-messages-list',
   standalone: true,
-  imports: [AsyncPipe],
+  // imports: [AsyncPipe],
   templateUrl: './messages-list.component.html',
   styleUrl: './messages-list.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,7 +39,8 @@ export class MessagesListComponent {
   //   });
   // }
 
-  messages$ = this.messagesService.messages$; // it can be messages$ or anything else
+  // messages$ = this.messagesService.messages$; // it can be messages$ or anything else
+  messages = this.messagesService.allMessages;
 
   get debugOutput() {
     console.log('[MessagesList] "debugOutput" binding re-evaluated.');
